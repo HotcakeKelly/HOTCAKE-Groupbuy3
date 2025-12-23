@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HOTCAKE揪團GO! - 零食許願版</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Nunito:wght@700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        pancake: {
+                            50: '#FFFBEB',
+                            100: '#FEF3C7',
+                            200: '#FDE68A',
+                            300: '#FCD34D',
+                            400: '#FBBF24',
+                            500: '#F59E0B',
+                            600: '#D97706',
+                            700: '#B45309',
+                            800: '#92400E',
+                            900: '#78350F',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Nunito', 'Noto Sans TC', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #FFFBEB; }
+        .fade-in { animation: fadeIn 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        
+        input:focus, textarea:focus, select:focus { 
+            box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.4); 
+            border-color: #F59E0B; 
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar { width: 8px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background-color: #FEF3C7; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background-color: #FCD34D; border-radius: 4px; border: 2px solid #FEF3C7; }
+        
+        .hover-card { transition: all 0.3s ease; }
+        .hover-card:hover { transform: translateY(-3px); box-shadow: 0 10px 25px -5px rgba(245, 158, 11, 0.15), 0 8px 10px -6px rgba(245, 158, 11, 0.1); border-color: #FCD34D; }
+    </style>
+</head>
+<body class="text-pancake-900 pb-20 selection:bg-pancake-200 selection:text-pancake-900">
+
+    <!-- 導航列 -->
+    <nav class="bg-white/90 backdrop-blur-sm border-b border-pancake-200 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 h-18 py-3 flex items-center justify-between">
+            <div onclick="resetAndShowList()" class="flex items-center gap-3 cursor-pointer select-none group">
+                <!-- 鬆餅 LOGO -->
+                <div class="w-10 h-10 bg-pancake-100 rounded-2xl flex items-center justify-center shadow-inner group-hover:scale-110 transition-transform">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 4C14.2091 4 16 5.79086 16 8H8C8 5.79086 9.79086 4 12 4Z" fill="#FCD34D" stroke="#92400E" stroke-width="1.5" stroke-linejoin="round"/>
+                        <path d="M20 12C20 14.2091 18.2091 16 16 16H8C5.79086 16 4 14.2091 4 12H20Z" fill="#FBBF24" stroke="#92400E" stroke-width="1.5" stroke-linejoin="round"/>
+                        <path d="M20 16C20 18.2091 18.2091 20 16 20H8C5.79086 20 4 18.2091 4 16" fill="#F59E0B" stroke="#92400E" stroke-width="1.5" stroke-linejoin="round"/>
+                        <path d="M12 4V2" stroke="#92400E" stroke-width="1.5" stroke-linecap="round"/> 
+                        <rect x="10.5" y="7" width="3" height="2" rx="1" fill="#FEF3C7" stroke="#92400E" stroke-width="1"/> 
+                    </svg>
+                </div>
+                <div class="flex flex-col">
+                    <span class="text-xl font-black text-pancake-800 tracking-wide leading-none">HOTCAKE</span>
+                    <span class="text-sm font-bold text-pancake-600 tracking-widest leading-none">揪團GO!</span>
+                </div>
+            </div>
+            <button onclick="showPage('create')" id="nav-create-btn" class="bg-pancake-400 text-pancake-900 px-5 py-2.5 rounded-full font-bold hover:bg-pancake-300 transition-all shadow-md shadow-pancake-200 flex items-center gap-2 text-sm transform hover:-translate-y-0.5">
+                <i class="fa-solid fa-plus"></i> 發起開團
+            </button>
+        </div>
+    </nav>
+
+    <main class="max-w-5xl mx-auto px-4 py-8">
+
+        <!-- ==================== 頁面 1：團購列表 ==================== -->
+        <section id="page-list" class="fade-in">
+            <div class="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div>
+                    <h2 class="text-3xl font-black text-pancake-800 mb-2">今天想許願什麼？</h2>
+                    <p class="text-pancake-600 font-medium">看看大家開了什麼零食團，趕快加入！</p>
+                </div>
+                
+                <div class="flex items-center gap-3">
+                    <div class="bg-white p-1.5 rounded-xl border border-pancake-100 shadow-sm flex text-xs font-bold">
+                        <button onclick="setFilter('all')" id="filter-all" class="px-4 py-2 rounded-lg bg-pancake-100 text-pancake-800 transition-all">全部</button>
+                        <button onclick="setFilter('active')" id="filter-active" class="px-4 py-2 rounded-lg text-pancake-400 hover:text-pancake-600 hover:bg-pancake-50 transition-all">進行中</button>
+                        <button onclick="setFilter('ended')" id="filter-ended" class="px-4 py-2 rounded-lg text-pancake-400 hover:text-pancake-600 hover:bg-pancake-50 transition-all">已結束</button>
+                    </div>
+                    <button onclick="clearLocalStorage()" class="text-xs text-pancake-300 hover:text-red-400 underline whitespace-nowrap ml-2">重置</button>
+                </div>
+            </div>
+            
+            <div id="list-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- JS 渲染列表 -->
+            </div>
+            <div id="list-empty" class="hidden flex flex-col items-center justify-center py-16 text-pancake-400 bg-white/50 rounded-3xl border-2 border-dashed border-pancake-200">
+                <i class="fa-regular fa-face-sad-tear text-4xl mb-3 opacity-50"></i>
+                <p>目前沒有符合條件的團購喔</p>
+            </div>
+        </section>
+
+        <!-- ==================== 頁面 2：發起開團 ==================== -->
+        <section id="page-create" class="hidden fade-in max-w-2xl mx-auto">
+            <div class="bg-white rounded-3xl shadow-xl shadow-pancake-100/50 border border-pancake-100 p-8">
+                <div class="flex items-center gap-4 mb-8 pb-6 border-b border-pancake-100">
+                    <div class="w-14 h-14 bg-pancake-100 text-pancake-600 rounded-2xl flex items-center justify-center text-2xl shadow-inner">
+                        <i class="fa-solid fa-flag"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-black text-pancake-800">發起新團購</h2>
+                        <p class="text-sm text-pancake-500">主揪只需要設定規則，品項讓大家自由填！</p>
+                    </div>
+                </div>
+
+                <form onsubmit="handleCreate(event)" class="space-y-6">
+                    <div>
+                        <label class="block text-sm font-bold text-pancake-700 mb-2">團購標題 <span class="text-red-400">*</span></label>
+                        <input type="text" id="c-title" required placeholder="例如：週五好市多零食團" class="w-full px-5 py-3 border border-pancake-200 rounded-2xl outline-none transition-all bg-pancake-50 focus:bg-white text-pancake-900 placeholder-pancake-300">
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-bold text-pancake-700 mb-2">類型</label>
+                            <div class="relative">
+                                <select id="c-type" class="w-full px-5 py-3 border border-pancake-200 rounded-2xl bg-white outline-none appearance-none cursor-pointer">
+                                    <option value="零食">🍪 零食</option>
+                                    <option value="飲料">🥤 飲料</option>
+                                    <option value="團購">📦 團購</option>
+                                    <option value="其他">✨ 其他</option>
+                                </select>
+                                <div class="absolute right-4 top-1/2 -translate-y-1/2 text-pancake-400 pointer-events-none">
+                                    <i class="fa-solid fa-chevron-down"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-pancake-700 mb-2">最低成團數量</label>
+                            <input type="number" id="c-min" value="10" min="1" class="w-full px-5 py-3 border border-pancake-200 rounded-2xl outline-none bg-white">
+                        </div>
+                    </div>
+
+                    <div class="bg-pancake-50/50 p-4 rounded-2xl border border-pancake-100">
+                        <label class="block text-sm font-bold text-pancake-700 mb-2">截止時間 <span class="text-red-400">*</span></label>
+                        <input type="datetime-local" id="c-deadline" required class="w-full px-5 py-3 border border-pancake-200 rounded-2xl outline-none transition-colors focus:bg-white text-pancake-800">
+                        <p class="text-xs text-pancake-400 mt-2 flex items-center gap-1"><i class="fa-regular fa-clock"></i> 時間到後，系統將自動鎖單。</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold text-pancake-700 mb-2">說明 (選填)</label>
+                        <textarea id="c-desc" rows="3" placeholder="備註事項，例如：統一寄到公司..." class="w-full px-5 py-3 border border-pancake-200 rounded-2xl outline-none transition-colors bg-white resize-none"></textarea>
+                    </div>
+
+                    <div class="flex gap-4 pt-4">
+                        <button type="button" onclick="showPage('list')" class="flex-1 py-3.5 text-pancake-500 font-bold hover:bg-pancake-100 rounded-2xl transition-colors">取消</button>
+                        <button type="submit" class="flex-[2] py-3.5 bg-pancake-400 text-pancake-900 rounded-2xl font-bold shadow-lg shadow-pancake-200 hover:bg-pancake-300 hover:-translate-y-0.5 transition-all">
+                            <i class="fa-solid fa-check mr-1"></i> 確認發布
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- ==================== 頁面 3：跟團填單 (許願模式) ==================== -->
+        <section id="page-join" class="hidden fade-in">
+            <div class="mb-8">
+                <button onclick="resetAndShowList()" class="text-pancake-400 hover:text-pancake-700 font-bold text-sm mb-4 flex items-center gap-2 transition-colors">
+                    <i class="fa-solid fa-arrow-left bg-white p-1.5 rounded-full shadow-sm"></i> 返回列表
+                </button>
+                
+                <div class="flex flex-col md:flex-row md:items-start justify-between gap-6">
+                    <div class="flex-1 w-full">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span id="j-tag" class="text-xs font-bold px-3 py-1 rounded-full bg-white border border-pancake-100 text-pancake-500 shadow-sm">--</span>
+                            <span id="j-status" class="text-xs font-bold px-3 py-1 rounded-full shadow-sm">--</span>
+                        </div>
+                        <h2 id="j-title" class="text-3xl md:text-4xl font-black text-pancake-900 mb-3 leading-tight">--</h2>
+                        
+                        <div class="flex items-center gap-2 text-sm text-pancake-500 mb-5 bg-pancake-100/50 inline-flex px-4 py-2 rounded-xl">
+                            <i class="fa-regular fa-clock text-pancake-600"></i>
+                            <span>截止：<span id="j-deadline-text" class="font-bold text-pancake-700 font-mono">--</span></span>
+                        </div>
+
+                        <div class="bg-white p-5 rounded-2xl border border-pancake-100 shadow-sm inline-block w-full">
+                            <p class="text-xs font-bold text-pancake-300 mb-1 uppercase tracking-wider">主揪公告</p>
+                            <p id="j-desc" class="text-sm text-pancake-800 whitespace-pre-wrap leading-relaxed">--</p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col gap-3 shrink-0 w-full md:w-auto">
+                         <button onclick="copyShareLink()" class="bg-pancake-50 border border-pancake-200 text-pancake-700 px-5 py-3 rounded-xl font-bold text-sm hover:bg-pancake-100 transition-colors shadow-sm flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-share-nodes text-pancake-400"></i> 分享連結
+                        </button>
+                        <button onclick="showPage('manage')" class="bg-white border border-pancake-200 text-pancake-600 px-5 py-3 rounded-xl font-bold text-sm hover:bg-white hover:border-pancake-300 hover:text-pancake-800 transition-colors shadow-sm flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-list-check text-pancake-300"></i> 統計與管理
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 狀態警示 Banner -->
+            <div id="j-expired-banner" class="hidden mb-8 bg-slate-100 border border-slate-200 rounded-2xl p-5 flex items-center justify-center gap-3 text-slate-500 font-bold shadow-inner">
+                <i class="fa-solid fa-lock text-xl"></i> 此團購已截止或已刪除，無法再新增或修改。
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- 左側：填單區 -->
+                <div class="lg:col-span-8">
+                    <div class="bg-white rounded-3xl shadow-xl shadow-pancake-100/50 border border-pancake-100 overflow-hidden relative">
+                        <!-- 遮罩層 (截止時顯示) -->
+                        <div id="j-form-overlay" class="hidden absolute inset-0 bg-slate-50/50 backdrop-blur-[1px] z-10 cursor-not-allowed"></div>
+
+                        <div class="p-6 border-b border-pancake-100 bg-pancake-50/30 flex justify-between items-center">
+                            <h3 class="font-bold text-lg text-pancake-800 flex items-center gap-2">
+                                <i class="fa-solid fa-pen-nib text-pancake-400"></i> 我要許願 / 填單
+                            </h3>
+                            <button id="btn-add-item" onclick="addCartRow()" class="text-xs bg-pancake-200 text-pancake-800 px-3 py-1.5 rounded-lg font-bold hover:bg-pancake-300 transition-colors shadow-sm flex items-center gap-1">
+                                <i class="fa-solid fa-plus"></i> 新增品項
+                            </button>
+                        </div>
+                        
+                        <div class="p-6 md:p-8">
+                            <div class="mb-8">
+                                <label class="block text-xs font-bold text-pancake-400 mb-2 uppercase tracking-wider">您的姓名</label>
+                                <input type="text" id="j-name" value="王小明" class="w-full md:w-1/2 px-5 py-3 border border-pancake-200 rounded-2xl bg-white focus:bg-white outline-none transition-colors text-pancake-900 font-medium">
+                            </div>
+
+                            <div class="space-y-4 mb-8" id="j-cart-list">
+                                <!-- JS 動態生成許願項目 -->
+                            </div>
+
+                            <div class="pt-6 border-t border-pancake-100 flex flex-col md:flex-row items-center justify-between gap-4">
+                                <div class="text-sm text-pancake-500 font-medium bg-pancake-50 px-4 py-2 rounded-xl">
+                                    共許願 <span id="j-total-items" class="font-bold text-pancake-700 text-lg mx-1">0</span> 個品項
+                                </div>
+                                <button id="btn-submit-order" onclick="submitOrder()" class="w-full md:w-auto bg-pancake-400 text-pancake-900 px-10 py-3.5 rounded-2xl font-bold shadow-lg shadow-pancake-200 hover:bg-pancake-300 hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-paper-plane"></i> 送出許願單
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右側：已參加名單 -->
+                <div class="lg:col-span-4">
+                    <div class="bg-white rounded-3xl shadow-sm border border-pancake-100 p-6 sticky top-24">
+                        <div class="flex justify-between items-end mb-5 pb-3 border-b border-pancake-50">
+                            <h3 class="font-bold text-pancake-700">大家的許願清單</h3>
+                            <span id="j-people-count" class="text-xs font-bold bg-pancake-100 text-pancake-600 px-3 py-1 rounded-full">0 人參與</span>
+                        </div>
+                        <div id="j-others-list" class="space-y-3 max-h-[500px] overflow-y-auto pr-1 custom-scrollbar">
+                            <!-- JS 生成 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 頁面 4：管理頁 ==================== -->
+        <section id="page-manage" class="hidden fade-in">
+            <div class="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <button onclick="showPage('join')" class="w-12 h-12 rounded-2xl bg-white border border-pancake-100 flex items-center justify-center hover:bg-pancake-50 transition-colors shadow-sm text-pancake-400 hover:text-pancake-700">
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </button>
+                    <div>
+                        <h2 class="text-2xl font-black text-pancake-900">統計管理</h2>
+                        <p class="text-sm text-pancake-500">主揪專用：檢視大家的許願</p>
+                    </div>
+                </div>
+                
+                <div class="flex gap-2">
+                    <div class="bg-white border border-pancake-200 rounded-2xl px-5 py-3 flex items-center gap-3 shadow-sm">
+                        <div class="text-xs font-bold text-pancake-800 uppercase tracking-wider">開團連結</div>
+                        <input type="text" id="m-share-input" readonly class="text-xs text-pancake-500 bg-transparent outline-none w-40 truncate" value="...">
+                        <button onclick="copyShareLink()" class="text-pancake-600 hover:text-pancake-800 text-xs font-bold bg-pancake-100 px-2 py-1 rounded">
+                            <i class="fa-regular fa-copy"></i>
+                        </button>
+                    </div>
+                    <!-- 刪除按鈕 (僅開團者/管理頁可見) -->
+                    <button onclick="deleteGroup()" id="btn-delete-group" class="bg-red-50 border border-red-100 text-red-500 px-4 py-3 rounded-2xl font-bold text-sm hover:bg-red-100 hover:text-red-700 transition-colors shadow-sm flex items-center gap-2">
+                        <i class="fa-solid fa-trash-can"></i> 刪除此團購
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- 統計區 -->
+                <div class="md:col-span-1">
+                    <div class="bg-gradient-to-b from-white to-pancake-50/50 rounded-3xl shadow-sm border border-pancake-100 p-6">
+                        <h3 class="font-bold text-pancake-700 mb-5 flex items-center gap-2 pb-3 border-b border-pancake-100">
+                            <i class="fa-solid fa-chart-pie text-pancake-400"></i> 品項統計
+                        </h3>
+                        <div id="m-stats-list" class="space-y-2">
+                            <!-- JS 生成 -->
+                        </div>
+                        <div class="mt-6 pt-4 border-t border-pancake-200 text-sm flex justify-between font-bold text-pancake-600 bg-white p-3 rounded-xl shadow-sm">
+                            <span>總許願數</span>
+                            <span id="m-total-qty" class="text-pancake-800 text-lg">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 明細區 -->
+                <div class="md:col-span-2">
+                    <div class="bg-white rounded-3xl shadow-sm border border-pancake-100 overflow-hidden">
+                        <div class="bg-pancake-50/50 px-6 py-4 border-b border-pancake-100 text-xs font-bold text-pancake-400 uppercase tracking-wider flex items-center gap-2">
+                            <i class="fa-solid fa-list"></i> 詳細許願列表
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left">
+                                <thead class="bg-pancake-50 text-pancake-400 font-bold text-xs uppercase">
+                                    <tr>
+                                        <th class="px-6 py-3">姓名</th>
+                                        <th class="px-6 py-3">品項</th>
+                                        <th class="px-6 py-3 text-right">數量</th>
+                                        <th class="px-6 py-3">參考連結</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="m-orders-list" class="divide-y divide-pancake-50">
+                                    <!-- JS 生成 -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 開團成功彈窗 -->
+    <div id="modal-created" class="fixed inset-0 z-50 flex items-center justify-center hidden bg-pancake-900/40 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl p-8 max-w-sm w-full text-center shadow-2xl fade-in relative border-4 border-pancake-100">
+            <button onclick="closeCreatedModal()" class="absolute top-4 right-4 text-pancake-300 hover:text-pancake-500 transition-colors"><i class="fa-solid fa-xmark text-xl"></i></button>
+            <div class="w-20 h-20 bg-pancake-100 text-pancake-500 rounded-full flex items-center justify-center mx-auto mb-5 text-3xl shadow-inner">
+                <i class="fa-solid fa-bullhorn"></i>
+            </div>
+            <h3 class="text-2xl font-black text-pancake-800 mb-2">開團成功！</h3>
+            <p class="text-pancake-500 mb-6 text-sm font-medium">快把連結分享給大家來許願。</p>
+            <div class="bg-pancake-50 border border-pancake-200 rounded-2xl p-3 mb-6 flex items-center gap-2">
+                <input type="text" id="created-link-input" readonly class="bg-transparent text-sm text-pancake-600 w-full outline-none truncate font-mono px-1" value="">
+                <button onclick="copyCreatedLink()" class="text-pancake-600 hover:text-pancake-800 bg-white border border-pancake-200 px-3 py-1.5 rounded-lg font-bold text-xs whitespace-nowrap hover:shadow-sm transition-all">複製</button>
+            </div>
+            <button onclick="closeCreatedModal()" class="w-full py-3.5 bg-pancake-400 text-pancake-900 rounded-2xl font-bold hover:bg-pancake-300 transition-all shadow-md">前往許願頁</button>
+        </div>
+    </div>
+
+    <!-- 訂單成功彈窗 -->
+    <div id="modal-success" class="fixed inset-0 z-50 flex items-center justify-center hidden bg-pancake-900/40 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl p-8 max-w-sm w-full text-center shadow-2xl fade-in border-4 border-green-50">
+            <div class="w-20 h-20 bg-green-100 text-green-500 rounded-full flex items-center justify-center mx-auto mb-5 text-4xl shadow-sm">
+                <i class="fa-solid fa-check"></i>
+            </div>
+            <h3 class="text-2xl font-black text-gray-800 mb-2">許願已送出</h3>
+            <p class="text-gray-500 mb-8 text-sm">您的願望已加入列表。</p>
+            <button onclick="closeModal()" class="w-full py-3.5 bg-pancake-400 text-pancake-900 rounded-2xl font-bold hover:bg-pancake-300 transition-all shadow-md">太棒了</button>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-10 left-1/2 transform -translate-x-1/2 bg-pancake-800 text-white px-6 py-3 rounded-full shadow-xl shadow-pancake-800/20 text-sm font-bold opacity-0 transition-all duration-300 pointer-events-none z-50 translate-y-4">
+        <i class="fa-solid fa-check-circle mr-1"></i> 已複製到剪貼簿
+    </div>
+
+    <script>
+        // --- 1. 資料處理 (Local Storage) ---
+        let groups = [];
+        let activeGroupId = null;
+        let currentFilter = 'all';
+
+        // 預設資料 (供首次開啟參考)
+        const futureDate = new Date(new Date().getTime() + 3 * 60 * 60 * 1000).toISOString().slice(0, 16);
+        const defaultGroups = [
+            {
+                id: 1700000000000,
+                title: "辦公室零食許願池",
+                type: "零食",
+                min: 10,
+                initiator: "王小明",
+                deadline: futureDate,
+                desc: "大家想吃什麼儘管填，我這週五會去好市多採購！",
+                status: "active", // active, deleted
+                orders: [
+                    {
+                        id: 101,
+                        name: "林小美",
+                        items: [
+                            { name: "特濃起司餅乾", qty: 2, hasLink: false, link: "" },
+                            { name: "黑色洋芋片", qty: 1, hasLink: true, link: "https://example.com/chips" }
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        function loadData() {
+            const saved = localStorage.getItem('hotcake_groupbuy_v2');
+            if (saved) {
+                groups = JSON.parse(saved);
+            } else {
+                groups = JSON.parse(JSON.stringify(defaultGroups));
+                saveData();
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem('hotcake_groupbuy_v2', JSON.stringify(groups));
+        }
+
+        function clearLocalStorage() {
+            if(confirm('確定要清除所有本機紀錄並重置嗎？')) {
+                localStorage.removeItem('hotcake_groupbuy_v2');
+                window.location.href = window.location.origin + window.location.pathname;
+            }
+        }
+
+        // 分享連結產生位置：使用 origin + pathname 避免 404
+        function getShareLink(groupId) {
+            const cleanUrl = window.location.origin + window.location.pathname;
+            return `${cleanUrl}?group_id=${groupId}`;
+        }
+
+        // --- 2. 初始化與 URL 解析 ---
+        window.onload = () => {
+            loadData();
+            
+            // 預設時間
+            const now = new Date();
+            now.setHours(now.getHours() + 2);
+            const localIso = new Date(now.getTime() - (now.getTimezoneOffset() * 60000)).toISOString().slice(0, 16);
+            document.getElementById('c-deadline').value = localIso;
+
+            // 解析網址參數
+            const params = new URLSearchParams(window.location.search);
+            const shareId = params.get('group_id');
+            
+            if (shareId) {
+                // 用 == 比較字串與數字 ID
+                const groupExists = groups.find(g => g.id == shareId);
+                if (groupExists) {
+                    activeGroupId = groupExists.id;
+                    showPage('join');
+                } else {
+                    alert('找不到此團購，可能已被刪除。');
+                    try { window.history.replaceState({}, document.title, window.location.pathname); } catch(e) {}
+                    showPage('list');
+                }
+            } else {
+                showPage('list');
+            }
+        };
+
+        function showPage(pageId) {
+            ['list', 'create', 'join', 'manage'].forEach(p => {
+                const el = document.getElementById('page-' + p);
+                if (el) el.classList.add('hidden');
+            });
+            const target = document.getElementById('page-' + pageId);
+            if (target) target.classList.remove('hidden');
+            
+            if (pageId === 'list') {
+                try { window.history.replaceState({}, document.title, window.location.pathname); } catch(e) {}
+                renderList();
+            }
+            if (pageId === 'join') renderJoinPage();
+            if (pageId === 'manage') renderManagePage();
+            window.scrollTo(0, 0);
+        }
+
+        function resetAndShowList() {
+            activeGroupId = null;
+            showPage('list');
+        }
+
+        // --- 3. 列表頁與篩選 ---
+        function setFilter(filter) {
+            currentFilter = filter;
+            // 更新按鈕樣式
+            document.getElementById('filter-all').className = `px-4 py-2 rounded-lg transition-all ${filter==='all' ? 'bg-pancake-100 text-pancake-800 font-bold shadow-inner' : 'text-pancake-400 hover:text-pancake-600'}`;
+            document.getElementById('filter-active').className = `px-4 py-2 rounded-lg transition-all ${filter==='active' ? 'bg-pancake-300 text-pancake-900 font-bold shadow-md' : 'text-pancake-400 hover:text-pancake-600'}`;
+            document.getElementById('filter-ended').className = `px-4 py-2 rounded-lg transition-all ${filter==='ended' ? 'bg-white border border-pancake-200 text-pancake-400 font-bold' : 'text-pancake-400 hover:text-pancake-600'}`;
+            renderList();
+        }
+
+        function renderList() {
+            const grid = document.getElementById('list-grid');
+            const emptyMsg = document.getElementById('list-empty');
+            const now = new Date();
+
+            // 篩選邏輯
+            const filteredGroups = groups.filter(g => {
+                const isDeleted = g.status === 'deleted';
+                const isExpired = new Date(g.deadline) < now;
+                const isEnded = isDeleted || isExpired;
+
+                if (currentFilter === 'active') return !isEnded;
+                if (currentFilter === 'ended') return isEnded;
+                return true;
+            });
+
+            if (filteredGroups.length === 0) {
+                grid.innerHTML = '';
+                emptyMsg.classList.remove('hidden');
+                return;
+            } else {
+                emptyMsg.classList.add('hidden');
+            }
+
+            grid.innerHTML = filteredGroups.map(g => {
+                const deadlineDate = new Date(g.deadline);
+                const isExpired = deadlineDate < now;
+                const isDeleted = g.status === 'deleted';
+                const isFormed = g.orders.reduce((sum, o) => sum + 1, 0) >= g.min; // 簡單以人數判斷
+                
+                let badgeClass, badgeText, cardClass;
+                if (isDeleted) {
+                    badgeClass = 'bg-red-100 text-red-500';
+                    badgeText = '已刪除';
+                    cardClass = 'opacity-60 grayscale-[0.5]';
+                } else if (isExpired) {
+                    badgeClass = 'bg-slate-100 text-slate-400';
+                    badgeText = '已截止';
+                    cardClass = 'opacity-80 grayscale-[0.3]';
+                } else if (isFormed) {
+                    badgeClass = 'bg-green-100 text-green-600';
+                    badgeText = '已成團';
+                    cardClass = '';
+                } else {
+                    badgeClass = 'bg-pancake-100 text-pancake-600';
+                    badgeText = '募集中';
+                    cardClass = '';
+                }
+
+                return `
+                    <div onclick="activeGroupId=${g.id}; showPage('join')" class="bg-white rounded-3xl p-6 border border-pancake-100 hover-card cursor-pointer group relative overflow-hidden ${cardClass}">
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="text-xs font-bold px-3 py-1 rounded-full bg-pancake-50 text-pancake-500 border border-pancake-100">${g.type}</span>
+                            <span class="text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider ${badgeClass}">${badgeText}</span>
+                        </div>
+                        <h3 class="font-bold text-xl mb-3 text-pancake-900 group-hover:text-pancake-600 transition-colors line-clamp-2">${g.title}</h3>
+                        <div class="text-xs text-pancake-400 flex flex-col gap-2">
+                            <span class="flex items-center gap-1.5"><i class="fa-regular fa-clock"></i> 截止: ${deadlineDate.toLocaleString()}</span>
+                            <div class="flex gap-4 pt-2 border-t border-pancake-50 mt-1">
+                                <span class="flex items-center gap-1"><i class="fa-solid fa-user-circle text-pancake-300"></i> ${g.initiator}</span>
+                                <span class="flex items-center gap-1"><i class="fa-solid fa-users text-pancake-300"></i> ${g.orders.length} 人</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // --- 4. 發起開團 ---
+        function handleCreate(e) {
+            e.preventDefault();
+            const newId = Date.now();
+            const newGroup = {
+                id: newId,
+                title: document.getElementById('c-title').value,
+                type: document.getElementById('c-type').value,
+                min: parseInt(document.getElementById('c-min').value),
+                deadline: document.getElementById('c-deadline').value,
+                desc: document.getElementById('c-desc').value,
+                initiator: "王小明",
+                status: "active",
+                orders: []
+            };
+            groups.unshift(newGroup);
+            saveData();
+            activeGroupId = newId;
+            showCreatedModal();
+            // Reset
+            document.getElementById('c-title').value = '';
+            document.getElementById('c-desc').value = '';
+        }
+
+        function showCreatedModal() {
+            const link = getShareLink(activeGroupId);
+            document.getElementById('created-link-input').value = link;
+            document.getElementById('modal-created').classList.remove('hidden');
+        }
+
+        function closeCreatedModal() {
+            document.getElementById('modal-created').classList.add('hidden');
+            showPage('join');
+        }
+
+        // --- 5. 跟團填單 (許願模式) ---
+        function renderJoinPage() {
+            const g = groups.find(x => x.id == activeGroupId);
+            if (!g) return showPage('list');
+
+            const now = new Date();
+            const deadlineDate = new Date(g.deadline);
+            const isExpired = now >= deadlineDate;
+            const isDeleted = g.status === 'deleted';
+            const isFormed = g.orders.length >= g.min;
+
+            document.getElementById('j-title').innerText = g.title;
+            document.getElementById('j-tag').innerText = g.type;
+            document.getElementById('j-desc').innerText = g.desc || "無特別說明";
+            document.getElementById('j-deadline-text').innerText = deadlineDate.toLocaleString();
+            
+            const statusBadge = document.getElementById('j-status');
+            if (isDeleted) {
+                statusBadge.innerText = '已刪除';
+                statusBadge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-red-100 text-red-500';
+            } else if (isExpired) {
+                statusBadge.innerText = '已截止';
+                statusBadge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-slate-200 text-slate-500';
+            } else if (isFormed) {
+                statusBadge.innerText = '已成團';
+                statusBadge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-green-100 text-green-600';
+            } else {
+                statusBadge.innerText = '募集中';
+                statusBadge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-pancake-200 text-pancake-800';
+            }
+
+            // 狀態控制：刪除或截止時鎖定表單
+            const banner = document.getElementById('j-expired-banner');
+            const overlay = document.getElementById('j-form-overlay');
+            const btnAdd = document.getElementById('btn-add-item');
+            const btnSubmit = document.getElementById('btn-submit-order');
+
+            if (isExpired || isDeleted) {
+                banner.classList.remove('hidden');
+                banner.innerHTML = isDeleted ? '<i class="fa-solid fa-ban text-xl"></i> 此團購已由開團者刪除' : '<i class="fa-solid fa-lock text-xl"></i> 此團購已截止';
+                overlay.classList.remove('hidden');
+                btnAdd.disabled = true;
+                btnAdd.classList.add('opacity-50', 'cursor-not-allowed');
+                btnSubmit.disabled = true;
+                btnSubmit.classList.add('opacity-50', 'cursor-not-allowed');
+                btnSubmit.innerHTML = isDeleted ? '已刪除' : '已截止';
+            } else {
+                banner.classList.add('hidden');
+                overlay.classList.add('hidden');
+                btnAdd.disabled = false;
+                btnAdd.classList.remove('opacity-50', 'cursor-not-allowed');
+                btnSubmit.disabled = false;
+                btnSubmit.classList.remove('opacity-50', 'cursor-not-allowed');
+                btnSubmit.innerHTML = '<i class="fa-solid fa-paper-plane mr-2"></i> 送出許願單';
+            }
+
+            document.getElementById('j-cart-list').innerHTML = '';
+            if (!isExpired && !isDeleted) addCartRow(); 
+            renderOthersList(g);
+        }
+
+        // 新增品項列 (包含連結欄位)
+        function addCartRow() {
+            const container = document.getElementById('j-cart-list');
+            const div = document.createElement('div');
+            div.className = "cart-row bg-white p-4 rounded-2xl border border-pancake-100 fade-in shadow-sm relative group";
+            
+            // 品項與連結顯示/隱藏的控制邏輯
+            div.innerHTML = `
+                <div class="flex flex-wrap gap-4 items-start">
+                    <div class="flex-1 min-w-[150px]">
+                        <label class="block text-[10px] font-bold text-pancake-400 uppercase mb-1">品項名稱</label>
+                        <input type="text" placeholder="例如：義美小泡芙" class="item-name w-full px-3 py-2 border border-pancake-200 rounded-xl text-sm focus:bg-white outline-none transition-colors" required>
+                    </div>
+                    <div class="w-20">
+                        <label class="block text-[10px] font-bold text-pancake-400 uppercase mb-1">數量</label>
+                        <input type="number" value="1" min="1" class="item-qty w-full px-3 py-2 border border-pancake-200 rounded-xl text-sm text-center focus:bg-white outline-none transition-colors" required>
+                    </div>
+                    <div class="w-8 pt-6">
+                        <button onclick="removeRow(this)" class="text-pancake-300 hover:text-red-400 transition-colors p-2 rounded-lg">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="mt-3 flex flex-col gap-2">
+                    <label class="inline-flex items-center gap-2 text-xs text-pancake-600 cursor-pointer w-fit">
+                        <input type="checkbox" onchange="toggleLinkInput(this)" class="item-has-link rounded text-pancake-500 focus:ring-pancake-400 border-pancake-300">
+                        提供參考連結 (網購/圖片)
+                    </label>
+                    <input type="url" placeholder="https://..." class="item-link hidden w-full px-3 py-2 border border-pancake-100 rounded-xl text-xs bg-pancake-50/50 text-pancake-500 focus:bg-white outline-none transition-colors">
+                </div>
+            `;
+            container.appendChild(div);
+            updateTotalItems();
+        }
+
+        // 連結欄位顯示/隱藏控制
+        function toggleLinkInput(checkbox) {
+            const input = checkbox.closest('.cart-row').querySelector('.item-link');
+            if (checkbox.checked) {
+                input.classList.remove('hidden');
+            } else {
+                input.classList.add('hidden');
+                input.value = ''; // 隱藏時清空
+            }
+        }
+
+        function removeRow(btn) {
+            const rows = document.querySelectorAll('.cart-row');
+            if(rows.length > 1) {
+                btn.closest('.cart-row').remove();
+                updateTotalItems();
+            } else {
+                // 清空不刪除最後一行
+                const row = btn.closest('.cart-row');
+                row.querySelector('.item-name').value = '';
+                row.querySelector('.item-qty').value = 1;
+                row.querySelector('.item-has-link').checked = false;
+                toggleLinkInput(row.querySelector('.item-has-link'));
+            }
+        }
+
+        function updateTotalItems() {
+            const rows = document.querySelectorAll('.cart-row');
+            document.getElementById('j-total-items').innerText = rows.length;
+        }
+
+        function submitOrder() {
+            const g = groups.find(x => x.id == activeGroupId);
+            
+            // 安全檢查：截止或刪除
+            if (g.status === 'deleted') { alert('此團購已刪除'); return; }
+            if (new Date() >= new Date(g.deadline)) { alert('已截止'); renderJoinPage(); return; }
+
+            const name = document.getElementById('j-name').value.trim();
+            if(!name) return alert("請輸入您的姓名");
+
+            const items = [];
+            let hasItem = false;
+            
+            document.querySelectorAll('.cart-row').forEach(row => {
+                const iName = row.querySelector('.item-name').value.trim();
+                const iQty = parseInt(row.querySelector('.item-qty').value) || 0;
+                const hasLink = row.querySelector('.item-has-link').checked;
+                const iLink = row.querySelector('.item-link').value.trim();
+
+                if(iName) {
+                    hasItem = true;
+                    items.push({ 
+                        name: iName, 
+                        qty: iQty, 
+                        hasLink: hasLink, 
+                        link: hasLink ? iLink : "" 
+                    });
+                }
+            });
+
+            if(!hasItem) return alert("請至少輸入一個品項名稱");
+
+            const newOrder = { id: Date.now(), name: name, items: items };
+            g.orders.push(newOrder);
+            saveData();
+            document.getElementById('modal-success').classList.remove('hidden');
+            renderOthersList(g);
+        }
+
+        function renderOthersList(g) {
+            const list = document.getElementById('j-others-list');
+            document.getElementById('j-people-count').innerText = `${g.orders.length} 人參與`;
+            list.innerHTML = g.orders.map(o => {
+                const desc = o.items.map(i => `${i.name} <span class="text-pancake-400">x${i.qty}</span>`).join('、');
+                return `
+                    <div class="flex gap-4 p-4 bg-pancake-50/50 rounded-2xl items-start border border-pancake-50">
+                        <div class="w-10 h-10 rounded-full bg-white border border-pancake-100 flex-shrink-0 flex items-center justify-center text-sm font-bold text-pancake-400 shadow-sm">
+                            ${o.name[0]}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="font-bold text-sm text-pancake-800 mb-1">${o.name}</div>
+                            <div class="text-xs text-pancake-600 break-words leading-relaxed">${desc}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            if(g.orders.length === 0) list.innerHTML = '<div class="text-center text-pancake-300 py-10 text-sm bg-pancake-50/30 rounded-2xl border border-dashed border-pancake-200">目前還沒有人填寫</div>';
+        }
+
+        function closeModal() {
+            document.getElementById('modal-success').classList.add('hidden');
+        }
+
+        // --- 6. 管理頁 ---
+        function renderManagePage() {
+            const g = groups.find(x => x.id == activeGroupId);
+            document.getElementById('m-share-input').value = getShareLink(g.id);
+            
+            // 刪除按鈕狀態
+            const btnDelete = document.getElementById('btn-delete-group');
+            if (g.status === 'deleted') {
+                btnDelete.disabled = true;
+                btnDelete.innerHTML = '<i class="fa-solid fa-ban"></i> 此團購已刪除';
+                btnDelete.className = 'bg-slate-100 text-slate-400 px-4 py-3 rounded-2xl font-bold text-sm cursor-not-allowed flex items-center gap-2';
+            } else {
+                btnDelete.disabled = false;
+                btnDelete.innerHTML = '<i class="fa-solid fa-trash-can"></i> 刪除此團購';
+                btnDelete.className = 'bg-red-50 border border-red-100 text-red-500 px-4 py-3 rounded-2xl font-bold text-sm hover:bg-red-100 hover:text-red-700 transition-colors shadow-sm flex items-center gap-2';
+            }
+
+            const stats = {};
+            let totalQty = 0;
+            const flatItems = []; // 為了詳細列表用
+
+            g.orders.forEach(o => {
+                o.items.forEach(i => {
+                    const key = i.name.trim(); 
+                    stats[key] = (stats[key] || 0) + i.qty;
+                    totalQty += i.qty;
+                    // 收集扁平化資料供表格使用
+                    flatItems.push({
+                        userName: o.name,
+                        itemName: i.name,
+                        qty: i.qty,
+                        link: i.link
+                    });
+                });
+            });
+
+            // 統計區渲染
+            const statsList = document.getElementById('m-stats-list');
+            statsList.innerHTML = Object.keys(stats).length ? Object.keys(stats).map(key => `
+                <div class="flex justify-between items-center py-3 border-b border-pancake-50 last:border-0 hover:bg-pancake-50/50 px-2 rounded-lg transition-colors">
+                    <span class="text-sm font-bold text-pancake-700">${key}</span>
+                    <span class="text-xs font-bold bg-pancake-100 text-pancake-600 px-2.5 py-1 rounded-md">x${stats[key]}</span>
+                </div>
+            `).join('') : '<div class="text-center text-pancake-300 text-xs py-4">無資料</div>';
+            document.getElementById('m-total-qty').innerText = totalQty;
+
+            // 詳細表格渲染 (顯示參考連結)
+            const ordersList = document.getElementById('m-orders-list');
+            ordersList.innerHTML = flatItems.map(item => {
+                const linkHtml = item.link ? 
+                    `<a href="${item.link}" target="_blank" class="text-blue-500 hover:underline flex items-center gap-1"><i class="fa-solid fa-link text-xs"></i> 連結</a>` : 
+                    `<span class="text-slate-300">-</span>`;
+                
+                return `
+                    <tr class="hover:bg-pancake-50/50 transition-colors border-b border-pancake-50 last:border-0">
+                        <td class="px-6 py-4 font-bold text-pancake-800 text-sm whitespace-nowrap">${item.userName}</td>
+                        <td class="px-6 py-4 text-sm text-pancake-700">${item.itemName}</td>
+                        <td class="px-6 py-4 text-sm text-right font-mono">${item.qty}</td>
+                        <td class="px-6 py-4 text-sm">${linkHtml}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // --- 7. 刪除團購功能 ---
+        function deleteGroup() {
+            if (!confirm('【警告】確定要刪除此團購嗎？\n\n刪除後：\n1. 此連結將無法再填寫\n2. 狀態將標記為已刪除\n3. 此操作無法復原')) {
+                return;
+            }
+            
+            const g = groups.find(x => x.id == activeGroupId);
+            if (g) {
+                g.status = 'deleted';
+                saveData();
+                renderManagePage(); // 更新按鈕狀態
+                alert('團購已刪除。');
+            }
+        }
+
+        // --- 8. 複製工具 ---
+        function copyShareLink() {
+            const link = getShareLink(activeGroupId);
+            copyToClipboard(link);
+        }
+
+        function copyCreatedLink() {
+            const link = document.getElementById('created-link-input').value;
+            copyToClipboard(link);
+        }
+
+        function copyToClipboard(text) {
+            try {
+                const textArea = document.createElement("textarea");
+                textArea.value = text;
+                textArea.style.position = "fixed";
+                textArea.style.left = "-9999px";
+                textArea.style.top = "0";
+                document.body.appendChild(textArea);
+                textArea.focus();
+                textArea.select();
+                const successful = document.execCommand('copy');
+                document.body.removeChild(textArea);
+                if (successful) {
+                    showToast("已複製連結");
+                } else {
+                    throw new Error('execCommand copy failed');
+                }
+            } catch (err) {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(text).then(() => {
+                        showToast("已複製連結");
+                    }).catch(e => {
+                        alert('無法自動複製，請手動選取網址進行複製。');
+                    });
+                } else {
+                    alert('您的瀏覽器不支援自動複製，請手動複製網址。');
+                }
+            }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.innerHTML = `<i class="fa-solid fa-check-circle mr-2"></i> ${msg}`;
+            toast.style.opacity = '1';
+            toast.style.transform = 'translate(-50%, 0)';
+            setTimeout(() => { 
+                toast.style.opacity = '0'; 
+                toast.style.transform = 'translate(-50%, 16px)';
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
